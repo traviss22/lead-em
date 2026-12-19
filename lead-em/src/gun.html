@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lead ’Em">
+<meta name="theme-color" content="#0d0c0b">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Lead ’Em</title>
+<style>
+:root{--bg:#0d0c0b;--ink:#f4efe6;--acc:#ff7a1a;--dim:#8f857a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+body{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#1d1a16,#0a0908 70%)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+#top{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:3}
+#st{font-size:13px;color:var(--dim);min-width:84px}
+#me{font-weight:800;font-size:16px;padding:4px 10px;border-radius:999px;color:#14110d;display:none}
+#me.on{display:inline-block}
+#st::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#c0392b;margin-right:6px;vertical-align:1px}
+#st.on::before{background:#3bb54a}
+#wpn{display:flex;background:rgba(255,255,255,.07);border-radius:999px;padding:3px}
+#wpn button{padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--dim);min-height:38px}
+#wpn.linked{display:none}
+#ammo{display:flex;gap:6px;align-items:flex-end;min-height:34px}
+#ammo i{width:9px;height:30px;border-radius:3px 3px 1px 1px;background:linear-gradient(90deg,#6e1412,#c63b2b 45%,#86201a);position:relative}
+#ammo i::after{content:"";position:absolute;left:-1px;right:-1px;bottom:0;height:8px;border-radius:1px;background:linear-gradient(90deg,#86672a,#e7c66c,#9a7630)}
+#ammo i.c{width:6px;background:linear-gradient(90deg,#8a6420,#e8c66a,#9a7428)}#ammo i.c::after{display:none}
+#ammo i.b{width:4px;height:34px;background:linear-gradient(#ccc 0 8%,#262626 8% 80%,#e8823a 80%)}#ammo i.b::after{display:none}
+#ammo i.x{opacity:.2}
+#ammo b{font-size:15px;color:var(--ink)}
+#hit{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 0 rgba(124,255,107,0);transition:box-shadow .4s}
+#hit.on{box-shadow:inset 0 0 60px 6px rgba(124,255,107,.35);transition:none}
+#wpn button.on{background:var(--acc);color:#1d1006}
+#gear,#pz{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.07);display:grid;place-items:center}#pz{display:none}body.ingame #pz{display:grid}
+#pause .box{display:flex;flex-direction:column;gap:14px;width:min(320px,86vw);text-align:center}#pause h2{font-size:34px;font-weight:800;margin-bottom:6px}#pause .go{margin-top:0;width:100%;padding:16px 0}
+#zone{position:absolute;inset:0;touch-action:none}
+#art{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 64px);bottom:calc(env(safe-area-inset-bottom) + 64px);display:flex;justify-content:center;pointer-events:none}
+#art svg{height:100%;width:auto;max-width:100%;overflow:visible}
+#flash{opacity:0;transition:opacity .12s}
+#zone.hot #flash{opacity:1;transition:none}
+#gun{transition:transform .09s ease-out}
+#zone.hot #gun{transform:translateY(14px)}
+#fore{transition:transform .12s}
+#fore.back{transform:translateY(70px)}
+#bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;padding:10px 14px calc(env(safe-area-inset-bottom) + 12px);z-index:3;pointer-events:none}
+#bar button{pointer-events:auto;min-height:44px;padding:0 18px;border-radius:999px;background:rgba(255,255,255,.07);font-weight:600;font-size:15px}
+#tip{font-size:13px;color:var(--dim);text-align:center;flex:1;padding:0 10px}
+#grip{font-size:12px;color:var(--dim)}
+.ov{position:absolute;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));overflow:auto;z-index:5}
+.ov[hidden]{display:none}
+.card{max-width:430px;width:100%;text-align:center}
+h1{font-size:44px;line-height:1.05;font-weight:800}
+.card p{margin-top:12px;color:#ddd3c5}
+.go{margin-top:22px;font-weight:700;font-size:20px;padding:16px 48px;min-height:58px;border-radius:999px;background:var(--acc);color:#1d1006}
+.set{text-align:left}
+.set h2{font-size:24px;margin-bottom:6px}
+.set h3{font-size:16px;margin:18px 0 4px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:54px;border-bottom:1px solid rgba(255,255,255,.1)}
+.row label{flex:1}
+.seg{display:flex;background:rgba(255,255,255,.08);border-radius:10px;padding:3px}
+.seg button{padding:9px 13px;border-radius:8px;font-size:15px;min-height:40px}
+.seg button.on{background:var(--acc);color:#1d1006;font-weight:700}
+input[type=range]{width:46%;accent-color:var(--acc);height:32px}
+input[type=checkbox]{width:26px;height:26px;accent-color:var(--acc)}
+.val{min-width:3em;text-align:right;color:var(--dim)}
+.small{font-size:14px;color:var(--dim)}
+ol.small{margin:6px 0 0 20px}
+a.btn{display:inline-block;margin-top:10px;padding:11px 18px;border-radius:999px;background:rgba(255,255,255,.1);color:var(--ink);text-decoration:none;font-weight:600}
+.go.ghost{background:transparent;border:1px solid rgba(255,255,255,.3);color:var(--ink);font-size:15px;padding:10px 18px}
+</style>
+</head>
+<body>
+<div id="zone"></div>
+<div id="art"><svg id="svg" viewBox="-120 -20 240 560"></svg></div>
+<div id="top"><span id="me"></span><span id="st">Offline</span><div id="wpn"><button data-w="shotgun">Shotgun</button><button data-w="rifle">Rifle</button><button data-w="crossbow">Bow</button></div><div id="ammo"></div><button id="pz" aria-label="Pause"><svg width="18" height="18" viewBox="0 0 24 24" fill="#f4efe6"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button><button id="gear" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f4efe6" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div>
+<div id="hit"></div>
+<div id="bar"><button id="rc">Recenter</button><span id="tip"></span><span id="grip"></span></div>
+
+<div class="ov" id="start">
+  <div class="card">
+    <h1>Lead <span style="color:#ff7a1a">’</span>Em</h1>
+    <p>Point at the middle of the TV and tap Start.</p>
+    <button class="go" id="go">Start</button>
+    <p class="small" id="note"></p>
+  </div>
+</div>
+
+<div class="ov" id="pause" hidden><div class="box"><h2>Paused</h2>
+  <button class="go" id="p_res">Resume</button><button class="go ghost" id="p_rst">Restart hunt</button><button class="go ghost" id="p_menu">Change hunt</button></div></div>
+<div class="ov" id="setv" hidden>
+  <div class="card set">
+    <h2>Settings</h2>
+    <div class="row"><label>Hold</label><div class="seg" id="hold"><button data-v="auto">Auto</button><button data-v="remote">Gun</button><button data-v="scope">Camera</button></div></div>
+    <div class="row"><label for="span">Swing for full screen</label><input type="range" id="span" min="12" max="90" step="1"><span class="val" id="spanv"></span></div>
+    <div class="row"><label for="invX">Flip left / right</label><input type="checkbox" id="invX"></div>
+    <div class="row"><label for="invY">Flip up / down</label><input type="checkbox" id="invY"></div>
+    <div class="row"><label for="lay">Aim still crossed up? Other sensor layout</label><input type="checkbox" id="lay"></div>
+    <div class="row"><label for="snd">Gun sounds on the phone</label><input type="checkbox" id="snd"></div>
+    <div class="row"><label for="pmp">Pump between shots</label><input type="checkbox" id="pmp"></div>
+    <h3>Full screen, no address bar</h3><p class="small">Share &rarr; Add to Home Screen, then open Lead ’Em from the icon.</p>
+    <div style="text-align:center"><button class="go" id="done">Done</button></div>
+    <div style="text-align:center;margin-top:12px"><button class="go ghost" id="quit">Quit hunt · back to menu</button></div>
+  </div>
+</div>
+
+<script src="lib/peerjs.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('fg.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('fg.'+k,JSON.stringify(v))}catch(e){}}};
+const cfg=Object.assign({hold:'auto',span:30,invX:false,invY:false,snd:true,pump:false,weapon:'shotgun',layoutB:false},store.get('cfg',{}));
+if(store.get('v',0)<3){cfg.invX=false;cfg.invY=false;cfg.hold='auto';store.set('v',3)}
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+
+/* ---------- link to the gun ---------- */
+let ws=null,open=false,yaw=0,pitch=0,lastMot=0,lastSend=0,sentX=-1,sentY=-1,motion=false;
+function connect(){
+  const gid=decodeURIComponent((location.hash||'').slice(1));
+  if(!gid){$('st').textContent='Scan the code on the game screen';return}
+  if(window._pr){try{_pr.destroy()}catch(e){}}
+  $('st').textContent='Linking…';$('st').className='';
+  const pr=new Peer(Object.assign({debug:0},window.PEER_OPTS||{}));window._pr=pr;let done=false;
+  const retry=()=>{if(done)return;done=true;open=false;ws=null;$('st').textContent='Linking…';$('st').className='';try{pr.destroy()}catch(e){}setTimeout(connect,1500)};
+  pr.on('open',()=>{let pid=localStorage.getItem('fwPid');if(!pid){pid=Math.random().toString(36).slice(2,10);localStorage.setItem('fwPid',pid)}
+    const c=pr.connect(gid,{serialization:'raw',reliable:true,metadata:{pid}});
+    const t=setTimeout(()=>{if(!open)retry()},12000);
+    c.on('open',()=>{clearTimeout(t);showPause(false);window._lastMsg=performance.now();window._retry=retry;ws=c;open=true;$('st').textContent='Linked';$('st').className='on';sentX=-1;try{c.send('p'+Math.round(performance.now()))}catch(e){}});
+    c.on('data',raw=>{window._lastMsg=performance.now();const d=String(raw);if(d==='full'){$('st').textContent='Game is full (4 phones)';done=true;return}
+      if(d[0]==='p'){const t=+d.slice(1);if(t){const ms=Math.round(performance.now()-t);$('st').textContent='Linked · '+ms+' ms';try{c.send('l,'+ms)}catch(e){}}}
+      else if(d[0]==='s')gameState(d.split(',').slice(1).map(Number));else if(d[0]==='i')setMe(+d.split(',')[1]);else if(d[0]==='P')showPause(d[2]==='1')});
+    c.on('close',retry);c.on('error',retry)});
+  pr.on('error',e=>{if(e&&e.type==='peer-unavailable')$('st').textContent='Game not found · is it open?';retry()});
+  pr.on('disconnected',()=>{if(!open)retry()});
+}
+// a link can look open after the screen was off but be dead: the game talks every second, so silence means relink
+setInterval(()=>{if(open&&window._retry&&performance.now()-(window._lastMsg||0)>5000)_retry()},1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!$('start').hidden)return;if(!open)connect();else if(performance.now()-(window._lastMsg||0)>2500&&window._retry)_retry()});
+addEventListener('hashchange',()=>{if($('start').hidden)connect()});
+setInterval(()=>{if(open)try{ws.send('p'+Math.round(performance.now()))}catch(e){}},2000);
+const send=m=>{if(open)try{ws.send(m)}catch(e){}};
+const PCOL=['#ff7a1a','#3ec8ff','#9be15d','#ff5fd2'];
+function setMe(n){const el=$('me');el.textContent='P'+(n+1);el.style.background=PCOL[n&3];el.classList.add('on');document.documentElement.style.setProperty('--acc',PCOL[n&3])}
+
+/* ---------- aiming (any hold) ---------- */
+function scrAngle(){let a=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(window.orientation||0);return((a%360)+360)%360}
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const D=Math.PI/180;let up=null,grip='remote';
+addEventListener('deviceorientation',e=>{if(e.beta==null||e.gamma==null)return;const b=e.beta*D,g=e.gamma*D;up=[-Math.cos(b)*Math.sin(g),Math.sin(b),Math.cos(b)*Math.cos(g)]});
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+let rightAx=[1,0,0];
+function onMotion(e){
+  const r=e.rotationRate;if(!r)return;
+  const now=performance.now(),dt=lastMot?Math.min((now-lastMot)/1000,.05):0;lastMot=now;motion=true;
+  // Safari on iPhone labels the gyro axes x,y,z as alpha,beta,gamma; Chrome on Android follows the spec (z,x,y).
+  const alt=cfg.layoutB?!IOS:IOS;
+  const w=alt?[r.alpha||0,r.beta||0,r.gamma||0]:[r.beta||0,r.gamma||0,r.alpha||0],u=up||[0,0,1];
+  let mode=cfg.hold;
+  if(mode==='auto'){const z=Math.abs(u[2]);if(grip==='remote'&&z<.55)grip='scope';else if(grip==='scope'&&z>.75)grip='remote';mode=grip}
+  $('grip').textContent=cfg.hold==='auto'?(mode==='remote'?'Gun grip':'Camera grip'):'';
+  let p;if(mode==='remote'){const a=scrAngle();p=a===90?[1,0,0]:a===270?[-1,0,0]:a===180?[0,-1,0]:[0,1,0]}else p=[0,0,-1];
+  const k=dot(p,u),ph=[p[0]-k*u[0],p[1]-k*u[1],p[2]-k*u[2]],c=cross(ph,u),n=Math.hypot(c[0],c[1],c[2]);
+  if(n>.2)rightAx=[c[0]/n,c[1]/n,c[2]/n];
+  let yr=-dot(w,u),pu=dot(w,rightAx);
+  if(Math.abs(yr)<.4)yr=0;if(Math.abs(pu)<.4)pu=0;
+  if(cfg.invX)yr=-yr;if(cfg.invY)pu=-pu;
+  const sp=cfg.span,vs=sp*9/16;
+  yaw=clamp(yaw+yr*dt,-sp*.6,sp*.6);pitch=clamp(pitch+pu*dt,-vs*.6,vs*.6);
+  push(now);
+}
+function push(now){const sp=cfg.span,vs=sp*9/16;const x=Math.round(clamp(.5+yaw/sp,0,1)*32767),y=Math.round(clamp(.5-pitch/vs,0,1)*32767);
+  if(open&&(x!==sentX||y!==sentY)&&now-lastSend>=8){send('a,'+x+','+y);sentX=x;sentY=y;lastSend=now}}
+
+/* ---------- sound ---------- */
+let ac=null,nb=null;
+function initAudio(){if(ac)return;try{ac=new(window.AudioContext||window.webkitAudioContext)();const n=ac.sampleRate;nb=ac.createBuffer(1,n,n);const d=nb.getChannelData(0);let l=0;for(let i=0;i<n;i++){d[i]=Math.random()*2-1}}catch(e){ac=null}}
+function nz(dur,type,f0,f1,vol,q=1,delay=0){if(!ac||!cfg.snd)return;const t=ac.currentTime+delay,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(ac.destination);s.start(t);s.stop(t+dur+.05)}
+function tn(f0,f1,dur,vol,type='sine',delay=0){if(!ac||!cfg.snd)return;const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.05)}
+const snd={crack(){nz(.04,'highpass',2500,2500,.9);nz(.7,'lowpass',2800,90,.7);tn(80,32,.35,.6)},bolt(){nz(.05,'bandpass',2200,1600,.4,3);nz(.06,'bandpass',1700,1300,.45,3,.14);nz(.05,'bandpass',2600,2000,.4,3,.3)},reload(){for(let i=0;i<3;i++)nz(.05,'bandpass',1800,1400,.3,4,i*.2)},boom(){nz(.06,'lowpass',9000,3000,.9);nz(.4,'lowpass',2200,150,.7);tn(110,45,.25,.6)},pump(){nz(.05,'bandpass',2600,1900,.5,3);nz(.06,'bandpass',1500,1100,.55,3,.15)},click(){nz(.03,'highpass',3000,3000,.3)},
+  twang(){tn(200,100,.3,.45,'triangle');nz(.04,'highpass',3200,2000,.5)},
+  zap(){tn(1900,180,.2,.32,'square');tn(950,120,.22,.2,'sawtooth');nz(.1,'bandpass',4200,900,.35,2);tn(150,55,.18,.5)},creak(){nz(.4,'bandpass',420,800,.12,6)}};
+
+/* ---------- weapon art ---------- */
+const ART={
+light:`<g id="gun">
+ <g id="flash"><rect x="-34" y="-12" width="68" height="44" rx="10" fill="#ff8a7a" opacity=".45"/><rect x="-18" y="0" width="36" height="22" rx="6" fill="#ffffff"/></g>
+ <rect x="-22" y="6" width="44" height="34" rx="5" fill="#2b2d30"/>
+ <rect x="-15" y="11" width="30" height="20" rx="3" fill="#7a1f1f"/><rect x="-11" y="14" width="12" height="7" rx="2" fill="#e86a5c" opacity=".8"/>
+ <rect x="-20" y="40" width="40" height="150" rx="4" fill="url(#gp)"/>
+ ${Array.from({length:6},(_,i)=>`<rect x="-20" y="${52+i*21}" width="40" height="9" fill="#3b3e42"/>`).join('')}
+ <rect x="-20" y="40" width="40" height="150" rx="4" fill="none" stroke="#8c8f93" stroke-width="1.5"/>
+ <rect x="-30" y="186" width="60" height="146" rx="8" fill="url(#gp)"/>
+ <rect x="-30" y="186" width="60" height="146" rx="8" fill="none" stroke="#8c8f93" stroke-width="1.5"/>
+ <rect x="-22" y="198" width="44" height="40" rx="4" fill="#3b3e42"/>
+ ${Array.from({length:4},(_,i)=>`<rect x="-17" y="${204+i*8}" width="34" height="3" rx="1.5" fill="#55595e"/>`).join('')}
+ <rect x="-30" y="252" width="60" height="6" fill="#3b3e42"/>
+ <rect x="-12" y="276" width="24" height="10" rx="3" fill="#2b2d30"/><text x="0" y="310" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="11" fill="#55595e" letter-spacing="1.5">FW-1</text>
+ <path d="M-12 332 q-34 18 -30 70 q4 24 26 24" stroke="url(#gp)" stroke-width="11" fill="none" stroke-linecap="round"/>
+ <path d="M-12 332 q-34 18 -30 70 q4 24 26 24" stroke="#8c8f93" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".7"/>
+ <path d="M-7 334 q4 28 -6 50" stroke="#c0392b" stroke-width="8" fill="none" stroke-linecap="round"/>
+ <path d="M-24 330 L24 330 L30 488 Q0 506 -30 488 Z" fill="url(#gp)"/>
+ <path d="M-24 330 L24 330 L30 488 Q0 506 -30 488 Z" fill="none" stroke="#8c8f93" stroke-width="1.5"/>
+ <path d="M-17 352 L17 352 L21 470 Q0 482 -21 470 Z" fill="#3b3e42"/>
+ ${Array.from({length:7},(_,i)=>`<rect x="-16" y="${362+i*15}" width="32" height="4" rx="2" fill="#55595e"/>`).join('')}
+ <path d="M0 500 c 12 7 -12 14 0 21 c 12 7 -12 14 0 21 c 12 7 -12 14 0 21" stroke="#9a9da1" stroke-width="5" fill="none"/>
+</g>`,
+shotgun:`<g id="gun">
+ <g id="flash"><path d="M0 -18 L14 8 L30 -6 L18 22 L0 14 L-18 22 L-30 -6 L-14 8 Z" fill="#ffcf6a"/><circle cx="0" cy="8" r="10" fill="#fff6d8"/></g>
+ <rect x="-9" y="10" width="18" height="250" rx="4" fill="url(#steel)"/>
+ <rect x="-3" y="10" width="6" height="250" fill="#2a2d31" opacity=".6"/>
+ <rect x="-11" y="200" width="22" height="70" rx="3" fill="#1b1d20"/>
+ <g id="fore"><rect x="-22" y="190" width="44" height="96" rx="12" fill="url(#wood)"/>${Array.from({length:9},(_,i)=>`<rect x="-20" y="${198+i*9}" width="40" height="3" rx="1.5" fill="#3a2414" opacity=".55"/>`).join('')}</g>
+ <rect x="-19" y="300" width="38" height="92" rx="6" fill="url(#steel)"/>
+ <rect x="-14" y="312" width="5" height="44" rx="2" fill="#0e0f10"/>
+ <path d="M-6 392 q0 24 -22 30 l0 8 q34 -4 34 -38 Z" fill="#1b1d20"/>
+ <path d="M4 394 q2 20 -8 32" stroke="#d6d2c8" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <path d="M-19 392 L19 392 L26 520 Q0 540 -26 520 Z" fill="url(#wood)"/>
+ <rect x="-27" y="514" width="54" height="16" rx="6" fill="#151515"/>
+</g>`,
+ou:`<g id="gun">
+ <g id="flash"><path d="M0 -18 L14 8 L30 -6 L18 22 L0 14 L-18 22 L-30 -6 L-14 8 Z" fill="#ffcf6a"/><circle cx="0" cy="8" r="10" fill="#fff6d8"/></g>
+ <rect x="-15" y="10" width="14" height="250" rx="4" fill="url(#steel)"/><rect x="1" y="10" width="14" height="250" rx="4" fill="url(#steel)"/>
+ <rect x="-2" y="10" width="4" height="250" fill="#1b1d20"/>
+ <rect x="-18" y="180" width="36" height="95" rx="10" fill="url(#wood)"/>
+ <rect x="-22" y="280" width="44" height="100" rx="8" fill="url(#silver)"/>
+ <path d="M-14 300 q14 12 28 0 M-14 322 q14 12 28 0 M-12 344 q12 10 24 0" stroke="#7d7d7d" stroke-width="1.4" fill="none"/>
+ <rect x="-4" y="270" width="8" height="16" rx="2" fill="#2a2a2a"/>
+ <path d="M-6 380 q0 24 -22 30 l0 8 q34 -4 34 -38 Z" fill="#c9a24a"/>
+ <path d="M-21 380 L21 380 L28 520 Q0 540 -28 520 Z" fill="url(#wood)"/>
+ <rect x="-29" y="514" width="58" height="16" rx="6" fill="#151515"/>
+</g>`,
+rifle:`<g id="gun">
+ <g id="flash"><path d="M0 -14 L8 6 L18 -2 L10 16 L0 10 L-10 16 L-18 -2 L-8 6 Z" fill="#ffd98a"/></g>
+ <rect x="-6" y="8" width="12" height="230" rx="3" fill="url(#steel)"/>
+ <rect x="-16" y="150" width="32" height="150" rx="16" fill="#1a1c1f"/><rect x="-22" y="128" width="44" height="40" rx="12" fill="#121416"/><rect x="-20" y="285" width="40" height="34" rx="10" fill="#121416"/>
+ <circle cx="0" cy="148" r="15" fill="#0e1a20" stroke="#333" stroke-width="3"/><circle cx="0" cy="148" r="8" fill="#2c5466"/>
+ <rect x="-12" y="300" width="24" height="70" rx="4" fill="url(#steel)"/>
+ <g id="boltk"><rect x="10" y="330" width="34" height="7" rx="3" fill="#2d3035"/><circle cx="46" cy="333" r="9" fill="#2d3035"/></g>
+ <path d="M-20 200 L20 200 L24 372 L-24 372 Z" fill="url(#wood)" opacity=".98"/>
+ <rect x="-16" y="150" width="32" height="150" rx="16" fill="#1a1c1f"/><circle cx="0" cy="148" r="15" fill="#0e1a20" stroke="#333" stroke-width="3"/><circle cx="0" cy="148" r="8" fill="#2c5466"/>
+ <path d="M-6 372 q0 24 -22 30 l0 8 q34 -4 34 -38 Z" fill="#1b1d20"/>
+ <path d="M-20 372 L20 372 L30 520 Q0 540 -30 520 Z" fill="url(#wood)"/>
+ <rect x="-31" y="514" width="62" height="16" rx="6" fill="#151515"/>
+</g>`,
+crossbow:`<g id="gun">
+ <path id="limbs" d="M-112 62 Q-70 10 0 22 Q70 10 112 62" stroke="#2a2c2f" stroke-width="14" fill="none" stroke-linecap="round"/>
+ <path d="M-112 62 Q-70 10 0 22 Q70 10 112 62" stroke="#4b4f55" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <circle cx="-112" cy="62" r="10" fill="#1a1b1d"/><circle cx="112" cy="62" r="10" fill="#1a1b1d"/>
+ <path id="string" d="M-112 62 L0 70 L112 62" stroke="#d8d2c2" stroke-width="3" fill="none"/>
+ <rect x="-12" y="14" width="24" height="330" rx="6" fill="url(#steel)"/>
+ <rect x="-3" y="20" width="6" height="300" fill="#121314"/>
+ <g id="boltg"><rect x="-2.5" y="-10" width="5" height="250" fill="#2b2b2b"/><path d="M-6 -10 L0 -26 L6 -10 Z" fill="#c9c9c9"/><path d="M0 200 L-11 236 L0 230 Z M0 200 L11 236 L0 230 Z" fill="#ff7a1a"/></g>
+ <rect x="-17" y="150" width="34" height="80" rx="16" fill="#1d1f22"/><circle cx="0" cy="150" r="17" fill="#0f1416" stroke="#333" stroke-width="3"/><circle cx="0" cy="150" r="9" fill="#24424f"/>
+ <path d="M-8 344 q-2 26 -24 32 l0 8 q36 -4 36 -40 Z" fill="#1b1d20"/>
+ <path d="M-22 344 L22 344 L30 520 Q0 540 -30 520 Z" fill="url(#camo)"/>
+ <rect x="-31" y="514" width="62" height="16" rx="6" fill="#151515"/>
+</g>`};
+const DEFS=`<defs><linearGradient id="steel" x1="0" x2="1"><stop offset="0" stop-color="#1c1e21"/><stop offset=".45" stop-color="#5a6068"/><stop offset=".55" stop-color="#3a3e43"/><stop offset="1" stop-color="#16181a"/></linearGradient>
+<linearGradient id="wood" x1="0" x2="1"><stop offset="0" stop-color="#4a2a14"/><stop offset=".4" stop-color="#8a5328"/><stop offset=".6" stop-color="#6e3f1d"/><stop offset="1" stop-color="#3a200f"/></linearGradient>
+<linearGradient id="gp" x1="0" x2="1"><stop offset="0" stop-color="#9ea1a5"/><stop offset=".35" stop-color="#d3d5d7"/><stop offset=".65" stop-color="#c4c6c9"/><stop offset="1" stop-color="#8f9296"/></linearGradient>
+<linearGradient id="silver" x1="0" x2="1"><stop offset="0" stop-color="#8d8f92"/><stop offset=".5" stop-color="#e2e3e4"/><stop offset="1" stop-color="#7c7e81"/></linearGradient>
+<pattern id="camo" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#4b4636"/><path d="M0 8 q10 -8 20 2 t20 0 v8 q-10 6 -20 -2 t-20 2Z" fill="#2f2b20"/><path d="M5 28 q8 -6 14 0 t14 -2 v6 q-8 4 -14 -1 t-14 1Z" fill="#6a6248"/></pattern></defs>`;
+let drawn=0,drawing=false,needPump=false;
+function setWeapon(w,keep){if(!ART[w])return;if(!keep){cfg.weapon=w;store.set('cfg',cfg)}curW=w;$('svg').innerHTML=DEFS+ART[w];for(const b of $('wpn').children)b.classList.toggle('on',b.dataset.w===w);
+  $('tip').textContent=w==='shotgun'?(cfg.pump?'Tap to shoot · swipe the fore-end down to pump':'Tap anywhere to shoot'):w==='ou'||w==='light'?'Tap anywhere to shoot':w==='rifle'?'Hold to aim · let go to shoot · slide down to let down':'Hold to draw · let go to shoot · slide down to let down';setDraw(0);drawAmmo()}
+if(cfg.weapon==='ou'||cfg.weapon==='light'){cfg.weapon='shotgun';store.set('cfg',cfg)}
+let curW=cfg.weapon,linked=false,lastState=0,ammo=-1,maxAmmo=3,lastSeq=-1,predicted=0;
+const W_OF=['','shotgun','shotgun','rifle','crossbow','shotgun','shotgun'];
+function drawAmmo(){const el=$('ammo');if(!linked||ammo<0){el.innerHTML='';return}if(!W_OF[gameW]){el.innerHTML='<b>Menu</b>';return}const cls=curW==='rifle'?'c':curW==='crossbow'?'b':'';el.innerHTML=Array.from({length:maxAmmo},(_,i)=>`<i class="${cls}${i<ammo?'':' x'}"></i>`).join('')}
+let gameW=0;
+function gameState([w,a,mx,ev,seq]){lastState=performance.now();document.body.classList.toggle('ingame',!!w||!$('pause').hidden);if(!linked){linked=true;$('wpn').classList.add('linked')}
+  const wasW=gameW;gameW=w;if(W_OF[w]&&W_OF[w]!==curW)setWeapon(W_OF[w],true);if(w===6&&wasW!==6)$('tip').textContent='Tap to shoot · pull the fore-end down to call';if(w!==6&&wasW===6)setWeapon(curW,true);ammo=a;maxAmmo=mx||3;
+  if(seq!==lastSeq&&lastSeq>=0&&ev){const fresh=performance.now()-predicted<500;
+    if(ev===1&&!fresh){shotSound();kick()}
+    else if(ev===2&&!fresh)snd.click();
+    else if(ev===3)snd.reload();
+    else if(ev===4){$('hit').classList.add('on');setTimeout(()=>$('hit').classList.remove('on'),120)}}
+  lastSeq=seq;drawAmmo()}
+setInterval(()=>{if(linked&&performance.now()-lastState>4000){linked=false;$('wpn').classList.remove('linked');ammo=-1;setWeapon(cfg.weapon)}},1000);
+function shotSound(){curW==='rifle'?(snd.crack(),setTimeout(()=>snd.bolt(),650)):curW==='crossbow'?snd.twang():curW==='light'?snd.zap():snd.boom()}
+function tryFire(){ // predict locally so the phone answers instantly, the game confirms
+  if(linked&&W_OF[gameW]){if(ammo>0){shotSound();kick();ammo--;predicted=performance.now();drawAmmo()}else{snd.click();predicted=performance.now()}}
+  else{shotSound();kick()}}
+function setDraw(k){drawn=k;if(curW!=='crossbow')return;const y=70+k*170;const s=$('string');if(s)s.setAttribute('d',`M-112 ${62+k*6} L0 ${y} L112 ${62+k*6}`);const b=$('boltg');if(b)b.style.opacity=k>.05?1:.35;
+  const l=$('limbs');if(l)l.setAttribute('d',`M-${112-k*14} ${62+k*10} Q-70 ${10+k*4} 0 22 Q70 ${10+k*4} ${112-k*14} ${62+k*10}`)}
+
+/* ---------- trigger ---------- */
+const zone=$('zone');let pd=null;const fingers=new Set();  // fingers on the trigger, by pointer id (a count could drift and turn every tap into a recenter)
+function foreHit(y){const r=$('art').getBoundingClientRect();const vb=560;const sc=r.height/vb;const top=r.top+(190+20)*sc,bot=r.top+(286+20)*sc;return y>top-20&&y<bot+20}
+zone.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();fingers.add(e.pointerId);try{zone.setPointerCapture(e.pointerId)}catch(_){}
+  if(fingers.size>=2){yaw=0;pitch=0;push(performance.now()+99);flashTip('Recentered');return}
+  if(curW==='shotgun'||curW==='ou'||curW==='light'){
+    if(curW==='shotgun'&&(cfg.pump||gameW===6)&&foreHit(e.clientY)){pd={y:e.clientY,pump:true};return}
+    if(curW==='shotgun'&&cfg.pump&&needPump){snd.click();flashTip('Pump it');return}
+    push(performance.now()+99);send('f');tryFire();if(cfg.pump&&curW==='shotgun')needPump=true}
+  else{drawing=true;pd={y:e.clientY,hold:true};send('d');curW==='crossbow'?snd.creak():0;anim0=performance.now();requestAnimationFrame(drawAnim)}});
+zone.addEventListener('pointermove',e=>{if(pd&&pd.hold&&drawing&&!pd.cancel&&e.clientY-pd.y>90){pd.cancel=true;drawing=false;setDraw(0);send('r');snd.click();flashTip('Let down · no shot')}
+  if(pd&&pd.pump){const dy=e.clientY-pd.y;$('fore').classList.toggle('back',dy>30);if(dy>60&&!pd.done){pd.done=true;needPump=false;send('r');gameW===6?snd.click():snd.pump()}}});
+const release=e=>{if(!fingers.delete(e.pointerId))return;if(pd&&pd.pump){$('fore').classList.remove('back')}const was=pd;pd=null;if(was&&was.cancel){send('u');return}
+  if(was&&was.pump&&!was.done&&e.type!=='pointercancel'){if(cfg.pump&&needPump&&gameW!==6){snd.click();flashTip('Pump it');return}push(performance.now()+99);send('f');tryFire();if(cfg.pump&&curW==='shotgun'&&gameW!==6)needPump=true;return}
+  if(drawing&&(curW==='crossbow'||curW==='rifle')){drawing=false;push(performance.now()+99);send('u');if(drawn>.2||curW==='rifle')tryFire();setDraw(0)}};
+zone.addEventListener('pointerup',release);zone.addEventListener('pointercancel',release);zone.addEventListener('lostpointercapture',release);
+addEventListener('pointerup',release);addEventListener('pointercancel',release);
+// a finger lifted while the screen was off or the page was hidden never reports back: start clean
+const resetFingers=()=>{for(const id of [...fingers])release({pointerId:id});fingers.clear()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetFingers()});
+zone.addEventListener('touchend',e=>{if(e.touches.length===0&&fingers.size)resetFingers()});
+let anim0=0;function drawAnim(now){if(!drawing)return;setDraw(Math.min(1,(now-anim0)/350));requestAnimationFrame(drawAnim)}
+function kick(){zone.classList.add('hot');$('art').classList.add('hot');document.body.classList.add('hot');setTimeout(()=>{zone.classList.remove('hot')},110);$('gun').style.transform='translateY(16px)';setTimeout(()=>$('gun').style.transform='',110);const f=$('flash');if(f){f.style.opacity=1;setTimeout(()=>f.style.opacity=0,90)}}
+let tipT=0;function flashTip(t){const el=$('tip');const old=el.textContent;el.textContent=t;clearTimeout(tipT);tipT=setTimeout(()=>setWeapon(curW,true),900)}
+$('rc').addEventListener('click',()=>{yaw=0;pitch=0;push(performance.now()+99);flashTip('Recentered')});
+$('wpn').addEventListener('click',e=>{const w=e.target.dataset&&e.target.dataset.w;if(w)setWeapon(w)});
+
+/* ---------- start ---------- */
+let wl=null;async function keepAwake(){try{if('wakeLock' in navigator)wl=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAwake()});
+$('go').addEventListener('click',()=>{
+  let req=null,req2=null;
+  try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function')req=DeviceMotionEvent.requestPermission()}catch(e){}
+  try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function')req2=DeviceOrientationEvent.requestPermission()}catch(e){}
+  if(req2)req2.catch(()=>{});
+  initAudio();
+  Promise.resolve(req||'granted').catch(()=>'denied').then(p=>{
+    if(p!=='granted'){$('note').textContent='Motion access was turned down. Close the page completely and open it again to get the prompt back.';return}
+    addEventListener('devicemotion',onMotion);
+    $('start').hidden=true;keepAwake();connect();
+    setTimeout(()=>{if(!motion)$('st').textContent='No motion data'},2000);
+  });
+});
+if(!location.hash.slice(1))$('note').textContent='Scan the code on the game screen to link this phone.';
+
+/* ---------- settings ---------- */
+function syncSet(){for(const b of $('hold').children)b.classList.toggle('on',b.dataset.v===cfg.hold);
+  $('span').value=cfg.span;$('spanv').textContent=cfg.span+'°';$('invX').checked=cfg.invX;$('invY').checked=cfg.invY;$('snd').checked=cfg.snd;$('pmp').checked=cfg.pump;$('lay').checked=cfg.layoutB}
+const save=()=>{store.set('cfg',cfg);syncSet()};
+$('hold').addEventListener('click',e=>{const v=e.target.dataset&&e.target.dataset.v;if(v){cfg.hold=v;yaw=pitch=0;save()}});
+$('span').addEventListener('input',()=>{cfg.span=+$('span').value;save()});
+$('invX').addEventListener('change',()=>{cfg.invX=$('invX').checked;save()});
+$('invY').addEventListener('change',()=>{cfg.invY=$('invY').checked;save()});
+$('snd').addEventListener('change',()=>{cfg.snd=$('snd').checked;save()});
+$('lay').addEventListener('change',()=>{cfg.layoutB=$('lay').checked;yaw=pitch=0;save()});
+$('pmp').addEventListener('change',()=>{cfg.pump=$('pmp').checked;needPump=false;save();setWeapon(curW,true)});
+$('gear').addEventListener('click',()=>{syncSet();$('setv').hidden=false});
+$('done').addEventListener('click',()=>{$('setv').hidden=true;lastMot=0});
+$('quit').addEventListener('click',()=>{send('q');$('setv').hidden=true;lastMot=0});
+// pause: the game pauses for everyone; the TV and this panel both offer Resume / Restart / Change hunt
+function showPause(on){$('pause').hidden=!on;if(!on)lastMot=0}
+$('pz').addEventListener('click',()=>{initAudio();snd.click();send('z')});
+$('p_res').addEventListener('click',()=>send('z'));$('p_rst').addEventListener('click',()=>send('y'));$('p_menu').addEventListener('click',()=>send('q'));
+setWeapon(cfg.weapon);
+}
+</script>
+</body>
+</html>
