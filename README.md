@@ -7,7 +7,7 @@ Lead ’Em is a free hunting game that runs in a web browser on your computer or
 ![Lead ’Em poster](media/poster.jpg)
 
 
-https://github.com/user-attachments/assets/d45a6bec-51e1-4c3c-bd53-c614792e74b5
+https://github.com/user-attachments/assets/8ff981dd-ad3f-4815-b407-2e91e686f77e
 
 
 ## The hunts
