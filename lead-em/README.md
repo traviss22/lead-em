@@ -6,6 +6,10 @@ Lead ’Em is a free hunting game that runs in a web browser on your computer or
 
 ![Lead ’Em poster](media/poster.jpg)
 
+
+https://github.com/user-attachments/assets/d45a6bec-51e1-4c3c-bd53-c614792e74b5
+
+
 ## The hunts
 
 | Hunt | Weapon |
@@ -72,7 +76,7 @@ This writes `docs/index.html` (the game) and `docs/gun.html` (the phone page). F
 
 Any static web host works, as long as it serves **https**, because phones only share their motion sensor with https pages. Upload the two files in `docs/` (`index.html` and `gun.html`) to the same folder. On Apache/cPanel hosts, also upload `docs/.htaccess`. It forces https, compresses the game (about 970 KB down to roughly a quarter of that) and makes sure players always get the newest version.
 
-**GitHub Pages (free):** In your fork, go to Settings → Pages → Deploy from a branch → `main` / `/docs`. A minute later the game is live at `https://YOUR-USERNAME.github.io/lead-em/`.
+**GitHub Pages (free):** In your fork, go to Settings → Pages → Deploy from a branch → `main` / `/docs`. A minute later the game is live at `https://traviss22.github.io/lead-em/`.
 
 **Phone page fallback:** When the game is opened from a file or a plain-http address, phones are sent to the hosted controller page named in `PHONE_PAGE_FALLBACK` in `src/game.html` (it points to travissenter.com by default). If you host your own copy, point it at your own `gun.html`.
 
